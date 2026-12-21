@@ -4,14 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Turf Cricket Scorer</title>
-  <meta name="description" content="A modern, offline-capable cricket scorer for turf cricket. Easily track runs, customize rules, and share day summaries.">
-  <link rel="stylesheet" href="styles.css">
+  <meta name="description" content="A refined, offline-capable cricket scorer for turf cricket. Track every delivery, customize local rules, and share match scorecards.">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#10b981">
-  <!-- Modern premium font -->
+  <meta name="theme-color" content="#09100e" id="meta-theme-color">
+  <!-- Typography: Plus Jakarta Sans (UI) & Outfit (Display / Scoreboard Numerals) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
@@ -22,19 +23,39 @@
   <header class="app-header">
     <div class="header-container">
       <div class="logo-area">
-        <span class="logo-icon" aria-hidden="true">🏏</span>
-        <h1>Turf Cricket Scorer</h1>
+        <span class="logo-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="14" cy="14" r="10.5"/>
+            <path d="M9.6 5.2c2.2 3.1 2.2 14.5 0 17.6" stroke-dasharray="2.4 2.4"/>
+            <path d="M18.4 5.2c-2.2 3.1-2.2 14.5 0 17.6" stroke-dasharray="2.4 2.4"/>
+          </svg>
+        </span>
+        <div class="logo-copy">
+          <h1>Turf Cricket Scorer</h1>
+          <span class="logo-subtitle">Matchday Ledger</span>
+        </div>
       </div>
+
       <div class="header-actions">
         <!-- App Mode Switcher Selector -->
-        <select id="mode-selector" class="mode-select" aria-label="Select app mode">
-          <option value="standard">Standard Tournament</option>
-          <option value="quick" selected>Quick Scorer</option>
-        </select>
-        
-        <button id="theme-toggle" class="btn-icon" aria-label="Toggle dark/light theme" type="button">
-          <span class="theme-icon-dark" aria-hidden="true">🌙</span>
-          <span class="theme-icon-light" aria-hidden="true">☀️</span>
+        <div class="mode-select-wrap">
+          <select id="mode-selector" class="mode-select" aria-label="Select app mode">
+            <option value="standard">Tournament</option>
+            <option value="quick" selected>Quick Scorer</option>
+          </select>
+          <svg class="select-chevron" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 6l4 4 4-4"/>
+          </svg>
+        </div>
+
+        <button id="theme-toggle" class="btn-icon" aria-label="Toggle dark/light theme" title="Toggle theme" type="button">
+          <svg class="theme-icon-dark" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="10" cy="10" r="3.6"/>
+            <path d="M10 2.2v1.6M10 16.2v1.6M3.9 3.9l1.1 1.1M15 15l1.1 1.1M2.2 10h1.6M16.2 10h1.6M3.9 16.1L5 15M15 5l1.1-1.1"/>
+          </svg>
+          <svg class="theme-icon-light" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17.2 12.1A7.4 7.4 0 0 1 7.9 2.8a7.4 7.4 0 1 0 9.3 9.3z"/>
+          </svg>
         </button>
       </div>
     </div>
@@ -42,28 +63,30 @@
 
   <!-- Main Content Landmark -->
   <main id="main-content" tabindex="-1">
-    
+
     <!-- Screen 1: Start/Setup Screen (Standard Mode Only) -->
     <section id="screen-setup" class="screen" aria-labelledby="setup-title">
       <div class="container-small">
-        <h2 id="setup-title" class="screen-title">Setup Tournament Day</h2>
-        <p class="screen-subtitle">Create a session for your turf cricket day. You can play and score multiple matches.</p>
+        <div class="screen-heading">
+          <h2 id="setup-title" class="screen-title">Tournament Day</h2>
+          <p class="screen-subtitle">Configure your turf session once and score every match with live player stats and standings.</p>
+        </div>
 
-        <form id="form-setup">
+        <form id="form-setup" class="surface-card glass">
           <!-- Day Name Group -->
           <div class="form-group">
-            <label for="day-name">Session Name (e.g., Saturday Turf Cup)</label>
-            <input type="text" id="day-name" required placeholder="e.g. Saturday Evening Turf Session" autocomplete="off">
+            <label for="day-name">Session Name</label>
+            <input type="text" id="day-name" required placeholder="e.g. Saturday Evening Turf Cup" autocomplete="off">
           </div>
 
           <!-- Team Names -->
           <div class="form-grid">
             <div class="form-group">
-              <label for="default-team-a">Default Team A Name</label>
+              <label for="default-team-a">Default Team A</label>
               <input type="text" id="default-team-a" value="Team Alpha" autocomplete="off">
             </div>
             <div class="form-group">
-              <label for="default-team-b">Default Team B Name</label>
+              <label for="default-team-b">Default Team B</label>
               <input type="text" id="default-team-b" value="Team Bravo" autocomplete="off">
             </div>
           </div>
@@ -83,56 +106,68 @@
             </div>
             <div class="form-grid">
               <div class="form-group">
-                <label for="max-overs-per-bowler">Max Overs per Bowler</label>
+                <label for="max-overs-per-bowler">Max Overs / Bowler</label>
                 <input type="number" id="max-overs-per-bowler" value="2" min="1" max="50" required>
               </div>
               <div class="form-group">
-                <label for="batsman-retire-runs">Retire Batsman at Runs (Optional)</label>
-                <input type="number" id="batsman-retire-runs" placeholder="No limit" min="1">
+                <label for="batsman-retire-runs">Retire at Runs</label>
+                <input type="number" id="batsman-retire-runs" placeholder="Optional" min="1">
               </div>
             </div>
           </fieldset>
 
           <!-- Custom Turf Rules Customization -->
           <fieldset class="form-fieldset">
-            <legend>Custom Rules Configuration</legend>
-            
+            <legend>House Rules</legend>
+
             <div class="rules-flex">
               <div class="form-group">
-                <label for="wide-value">Wide Ball Run Value</label>
-                <select id="wide-value">
-                  <option value="1" selected>1 Run</option>
-                  <option value="2">2 Runs</option>
-                  <option value="0">0 Runs (No Runs)</option>
-                </select>
+                <label for="wide-value">Wide Ball Penalty</label>
+                <div class="select-wrap">
+                  <select id="wide-value">
+                    <option value="1" selected>1 Run</option>
+                    <option value="2">2 Runs</option>
+                    <option value="0">0 Runs</option>
+                  </select>
+                  <svg class="select-chevron" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+                </div>
               </div>
               <div class="form-group">
-                <label for="noball-value">No Ball Run Value</label>
-                <select id="noball-value">
-                  <option value="1">1 Run</option>
-                  <option value="2">2 Runs</option>
-                  <option value="0" selected>0 Runs (No Runs)</option>
-                </select>
+                <label for="noball-value">No Ball Penalty</label>
+                <div class="select-wrap">
+                  <select id="noball-value">
+                    <option value="1">1 Run</option>
+                    <option value="2">2 Runs</option>
+                    <option value="0" selected>0 Runs</option>
+                  </select>
+                  <svg class="select-chevron" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+                </div>
               </div>
             </div>
 
             <div class="checkbox-group">
-              <label class="checkbox-label">
+              <label class="checkbox-label toggle-row">
+                <span class="toggle-text">Re-bowl wide balls</span>
                 <input type="checkbox" id="wide-rebowl" checked>
-                <span>Re-bowl Wide Balls</span>
+                <span class="toggle-track" aria-hidden="true"></span>
               </label>
-              <label class="checkbox-label">
+              <label class="checkbox-label toggle-row">
+                <span class="toggle-text">Re-bowl no balls</span>
                 <input type="checkbox" id="noball-rebowl" checked>
-                <span>Re-bowl No Balls</span>
+                <span class="toggle-track" aria-hidden="true"></span>
               </label>
-              <label class="checkbox-label">
+              <label class="checkbox-label toggle-row">
+                <span class="toggle-text">Allow byes &amp; leg byes</span>
                 <input type="checkbox" id="byes-allowed">
-                <span>Allow Byes & Leg Byes</span>
+                <span class="toggle-track" aria-hidden="true"></span>
               </label>
             </div>
           </fieldset>
 
-          <button type="submit" class="btn-primary btn-block">Start Scoring Session</button>
+          <button type="submit" class="btn-primary btn-block btn-lg">
+            <span>Start Scoring Session</span>
+            <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg>
+          </button>
         </form>
       </div>
     </section>
@@ -140,10 +175,12 @@
     <!-- Screen 6: Quick Setup Screen (Quick Scorer Mode Default) -->
     <section id="screen-quick-setup" class="screen active" aria-labelledby="quick-setup-title">
       <div class="container-small">
-        <h2 id="quick-setup-title" class="screen-title">Quick Match Setup</h2>
-        <p class="screen-subtitle">Score a single match instantly. No team names or player lists needed.</p>
+        <div class="screen-heading">
+          <h2 id="quick-setup-title" class="screen-title">Quick Match</h2>
+          <p class="screen-subtitle">Begin scoring in seconds — no rosters or team setup required.</p>
+        </div>
 
-        <form id="form-quick-setup">
+        <form id="form-quick-setup" class="surface-card glass">
           <!-- Match Basic Settings -->
           <fieldset class="form-fieldset">
             <legend>Match Structure</legend>
@@ -160,57 +197,72 @@
 
             <div class="form-group">
               <label for="quick-innings-type">Match State</label>
-              <select id="quick-innings-type">
-                <option value="1" selected>Batting First (1st Innings)</option>
-                <option value="2">Chasing Target (2nd Innings)</option>
-              </select>
+              <div class="select-wrap">
+                <select id="quick-innings-type">
+                  <option value="1" selected>Batting First (1st Innings)</option>
+                  <option value="2">Chasing Target (2nd Innings)</option>
+                </select>
+                <svg class="select-chevron" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+              </div>
             </div>
 
             <div class="form-group id-quick-target-group hidden">
               <label for="quick-target">Target to Chase (Runs)</label>
-              <input type="number" id="quick-target" placeholder="e.g., 45 runs" min="1">
+              <input type="number" id="quick-target" placeholder="e.g. 45" min="1">
             </div>
           </fieldset>
 
           <!-- Custom Turf Rules -->
           <fieldset class="form-fieldset">
-            <legend>Custom Rules Configuration</legend>
+            <legend>House Rules</legend>
             <div class="rules-flex">
               <div class="form-group">
-                <label for="quick-wide-value">Wide Ball Run Value</label>
-                <select id="quick-wide-value">
-                  <option value="1" selected>1 Run</option>
-                  <option value="2">2 Runs</option>
-                  <option value="0">0 Runs</option>
-                </select>
+                <label for="quick-wide-value">Wide Ball Penalty</label>
+                <div class="select-wrap">
+                  <select id="quick-wide-value">
+                    <option value="1" selected>1 Run</option>
+                    <option value="2">2 Runs</option>
+                    <option value="0">0 Runs</option>
+                  </select>
+                  <svg class="select-chevron" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+                </div>
               </div>
               <div class="form-group">
-                <label for="quick-noball-value">No Ball Run Value</label>
-                <select id="quick-noball-value">
-                  <option value="1">1 Run</option>
-                  <option value="2">2 Runs</option>
-                  <option value="0" selected>0 Runs</option>
-                </select>
+                <label for="quick-noball-value">No Ball Penalty</label>
+                <div class="select-wrap">
+                  <select id="quick-noball-value">
+                    <option value="1">1 Run</option>
+                    <option value="2">2 Runs</option>
+                    <option value="0" selected>0 Runs</option>
+                  </select>
+                  <svg class="select-chevron" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+                </div>
               </div>
             </div>
 
             <div class="checkbox-group">
-              <label class="checkbox-label">
+              <label class="checkbox-label toggle-row">
+                <span class="toggle-text">Re-bowl wide balls</span>
                 <input type="checkbox" id="quick-wide-rebowl" checked>
-                <span>Re-bowl Wide Balls</span>
+                <span class="toggle-track" aria-hidden="true"></span>
               </label>
-              <label class="checkbox-label">
+              <label class="checkbox-label toggle-row">
+                <span class="toggle-text">Re-bowl no balls</span>
                 <input type="checkbox" id="quick-noball-rebowl" checked>
-                <span>Re-bowl No Balls</span>
+                <span class="toggle-track" aria-hidden="true"></span>
               </label>
-              <label class="checkbox-label">
+              <label class="checkbox-label toggle-row">
+                <span class="toggle-text">Allow byes &amp; leg byes</span>
                 <input type="checkbox" id="quick-byes-allowed">
-                <span>Allow Byes & Leg Byes</span>
+                <span class="toggle-track" aria-hidden="true"></span>
               </label>
             </div>
           </fieldset>
 
-          <button type="submit" class="btn-primary btn-block">Start Quick Scoring</button>
+          <button type="submit" class="btn-primary btn-block btn-lg">
+            <span>Start Quick Scoring</span>
+            <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg>
+          </button>
         </form>
       </div>
     </section>
@@ -220,18 +272,21 @@
       <div class="container-medium">
         <div class="dashboard-header">
           <div>
-            <h2 id="dashboard-title" class="screen-title">Tournament Dashboard</h2>
+            <h2 id="dashboard-title" class="screen-title">Tournament Hub</h2>
             <p id="dashboard-day-subtitle" class="screen-subtitle">Session Details</p>
           </div>
           <div class="dashboard-actions">
             <button id="btn-share-day" class="btn-secondary" type="button">
-              <span class="btn-icon-label">📤</span> Share Day Summary
+              <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 4l4 4-4 4"/><path d="M3 16v-2a6 6 0 0 1 6-6h8"/></svg>
+              <span>Share</span>
             </button>
             <button id="btn-start-match" class="btn-primary" type="button">
-              <span>➕</span> New Match
+              <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg>
+              <span>New Match</span>
             </button>
             <button id="btn-end-tournament" class="btn-danger" type="button">
-              <span>🏁</span> End Tournament
+              <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3v14M4 4h10l-2 3.5L14 11H4"/></svg>
+              <span>End Day</span>
             </button>
           </div>
         </div>
@@ -243,28 +298,30 @@
             <div id="stat-matches-count" class="stat-value">0</div>
           </div>
           <div class="card glass">
-            <h3>Top Performing Team</h3>
-            <div id="stat-top-team" class="stat-value">-</div>
+            <h3>Leading Team</h3>
+            <div id="stat-top-team" class="stat-value stat-value-text">—</div>
           </div>
           <div class="card glass">
-            <h3>Total Runs Scored</h3>
+            <h3>Total Runs</h3>
             <div id="stat-total-runs" class="stat-value">0</div>
           </div>
         </div>
 
         <!-- Teams Record table -->
         <section class="dashboard-section glass">
-          <h3>Team Standings</h3>
+          <div class="section-head">
+            <h3>Standings</h3>
+          </div>
           <div class="table-container">
             <table class="data-table">
               <caption>Summary of team performance today</caption>
               <thead>
                 <tr>
                   <th scope="col">Team</th>
-                  <th scope="col">Played</th>
-                  <th scope="col">Won</th>
-                  <th scope="col">Lost</th>
-                  <th scope="col">Win %</th>
+                  <th scope="col" class="num-col">P</th>
+                  <th scope="col" class="num-col">W</th>
+                  <th scope="col" class="num-col">L</th>
+                  <th scope="col" class="num-col">Win %</th>
                 </tr>
               </thead>
               <tbody id="standings-table-body">
@@ -275,11 +332,13 @@
         </section>
 
         <!-- Match List -->
-        <section class="dashboard-section">
-          <h3>Today's Matches</h3>
+        <section class="dashboard-section dashboard-section-plain">
+          <div class="section-head">
+            <h3>Match Log</h3>
+          </div>
           <div id="match-list" class="match-list-container">
             <!-- Injected via JavaScript -->
-            <p class="empty-state">No matches played yet. Click "New Match" to start!</p>
+            <p class="empty-state">No matches played yet. Start a new match to begin the ledger.</p>
           </div>
         </section>
       </div>
@@ -288,35 +347,43 @@
     <!-- Screen 3: New Match Settings Screen (Standard Mode Only) -->
     <section id="screen-match-setup" class="screen" aria-labelledby="match-setup-title">
       <div class="container-small">
-        <h2 id="match-setup-title" class="screen-title">Configure Match</h2>
-        <p class="screen-subtitle">Select teams and toss results for the next match.</p>
+        <div class="screen-heading">
+          <h2 id="match-setup-title" class="screen-title">New Match</h2>
+          <p class="screen-subtitle">Confirm competing sides and record the toss outcome.</p>
+        </div>
 
-        <form id="form-match-setup">
+        <form id="form-match-setup" class="surface-card glass">
           <div class="form-grid">
             <div class="form-group">
-              <label for="match-team-a">Batting Team (Team A)</label>
+              <label for="match-team-a">Team A</label>
               <input type="text" id="match-team-a" required placeholder="Team A" autocomplete="off">
             </div>
             <div class="form-group">
-              <label for="match-team-b">Bowling Team (Team B)</label>
+              <label for="match-team-b">Team B</label>
               <input type="text" id="match-team-b" required placeholder="Team B" autocomplete="off">
             </div>
           </div>
 
           <div class="form-group">
-            <label for="toss-winner">Who won the toss?</label>
-            <select id="toss-winner">
-              <option value="batting">Batting Team (Team A)</option>
-              <option value="bowling">Bowling Team (Team B)</option>
-            </select>
+            <label for="toss-winner">Toss Winner</label>
+            <div class="select-wrap">
+              <select id="toss-winner">
+                <option value="batting">Team A</option>
+                <option value="bowling">Team B</option>
+              </select>
+              <svg class="select-chevron" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+            </div>
           </div>
 
           <div class="form-group">
-            <label for="toss-decision">Toss Decision</label>
-            <select id="toss-decision">
-              <option value="bat">Bat First</option>
-              <option value="bowl">Bowl First</option>
-            </select>
+            <label for="toss-decision">Decision</label>
+            <div class="select-wrap">
+              <select id="toss-decision">
+                <option value="bat">Bat First</option>
+                <option value="bowl">Bowl First</option>
+              </select>
+              <svg class="select-chevron" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+            </div>
           </div>
 
           <div class="btn-group">
@@ -331,40 +398,56 @@
     <section id="screen-scoring" class="screen" aria-labelledby="scoring-title">
       <h2 id="scoring-title" class="visually-hidden">Live Cricket Scoring Board</h2>
       <div class="scoring-layout">
-        
+
         <!-- Top Board Status Info -->
-        <div class="score-board glass">
-          <div class="scoreboard-main">
+        <div class="score-board">
+          <div class="scoreboard-top-meta">
             <div class="team-innings-info">
               <div id="live-batting-team" class="batting-team-name">Team Batting</div>
               <div class="innings-label">Innings <span id="live-innings-num">1</span></div>
             </div>
+            <div class="overs-display">
+              <span class="overs-caption">Overs</span>
+              <span id="live-overs" class="overs-value">0.0</span>
+            </div>
+          </div>
+
+          <div class="scoreboard-hero-score">
             <div class="score-display">
               <span id="live-runs" class="runs-highlight">0</span>
               <span class="separator">/</span>
               <span id="live-wickets" class="wickets-highlight">0</span>
             </div>
-            <div class="overs-display">
-              <span id="live-overs" class="overs-value">0.0</span>
-              <span class="overs-label">Ovs</span>
+            <div class="rate-pills">
+              <div class="rate-chip">
+                <span class="rate-label">CRR</span>
+                <strong id="live-crr" class="rate-val">0.00</strong>
+              </div>
+              <div id="live-target-container" class="rate-chip-group hidden">
+                <div class="rate-chip">
+                  <span class="rate-label">TGT</span>
+                  <strong id="live-target" class="rate-val">-</strong>
+                </div>
+                <div class="rate-chip rate-chip-accent">
+                  <span class="rate-label">RRR</span>
+                  <strong id="live-rrr" class="rate-val">0.00</strong>
+                </div>
+              </div>
             </div>
           </div>
 
           <div class="scoreboard-footer">
-            <div class="runrate-info">
-              <span>CRR: <strong id="live-crr">0.00</strong></span>
-              <span id="live-target-container" class="hidden">Target: <strong id="live-target">-</strong> | RRR: <strong id="live-rrr">0.00</strong></span>
-            </div>
-            <div id="live-match-equation" class="match-equation">
-              Batting first
+            <div id="live-match-equation" class="match-equation">Batting first</div>
+            <div id="live-over-dots" class="over-progress-dots" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span><span></span>
             </div>
           </div>
         </div>
 
-        <!-- Lower Section: Tap Scorer Controls -->
+        <!-- Tap Scorer Controls -->
         <div class="scoring-controls">
           <!-- Run Buttons -->
-          <div class="control-row run-buttons">
+          <div class="control-row run-buttons" role="group" aria-label="Runs scored">
             <button class="btn-score btn-run" data-value="0" type="button">0</button>
             <button class="btn-score btn-run" data-value="1" type="button">1</button>
             <button class="btn-score btn-run" data-value="2" type="button">2</button>
@@ -374,7 +457,7 @@
           </div>
 
           <!-- Extras Buttons -->
-          <div class="control-row extras-buttons">
+          <div class="control-row extras-buttons" role="group" aria-label="Extras">
             <button class="btn-score btn-extra" id="btn-wd" type="button">Wide</button>
             <button class="btn-score btn-extra" id="btn-nb" type="button">No Ball</button>
             <button class="btn-score btn-extra" id="btn-by" type="button">Bye</button>
@@ -382,11 +465,19 @@
           </div>
 
           <!-- Special Action Buttons (Wicket, Strike-rotation, Undo) -->
-          <div class="control-row actions-buttons">
+          <div class="control-row actions-buttons" role="group" aria-label="Match actions">
             <button class="btn-score btn-wicket" id="btn-wicket-trigger" type="button">Wicket</button>
-            <button class="btn-score btn-action standard-mode-only" id="btn-rotate-strike" type="button">Swap Strike</button>
-            <button class="btn-score btn-action standard-mode-only" id="btn-retire-batter" type="button">Retire Batter</button>
-            <button class="btn-score btn-undo" id="btn-undo-trigger" type="button">Undo</button>
+            <button class="btn-score btn-action standard-mode-only" id="btn-rotate-strike" type="button">
+              <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4l3 3-3 3"/><path d="M3 7h14"/><path d="M6 16l-3-3 3-3"/><path d="M17 13H3"/></svg>
+              <span>Swap</span>
+            </button>
+            <button class="btn-score btn-action standard-mode-only" id="btn-retire-batter" type="button">
+              <span>Retire</span>
+            </button>
+            <button class="btn-score btn-undo" id="btn-undo-trigger" type="button">
+              <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 4.5L3 8l3.5 3.5"/><path d="M3 8h8.5a4.5 4.5 0 1 1 0 9H9"/></svg>
+              <span>Undo</span>
+            </button>
           </div>
         </div>
 
@@ -394,84 +485,89 @@
         <div class="players-stats-section standard-mode-only">
           <!-- Batsmen Card -->
           <div class="card-stats glass">
-            <div class="card-stats-header">
+            <div class="card-stats-header batter-stats-grid">
               <span>Batter</span>
-              <span>R (B)</span>
-              <span>4s</span>
-              <span>6s</span>
-              <span>SR</span>
+              <span class="num-col">R (B)</span>
+              <span class="num-col">4s</span>
+              <span class="num-col">6s</span>
+              <span class="num-col">SR</span>
             </div>
-            <div id="batter-striker-row" class="player-row active-striker">
-              <span class="player-name"><span class="striker-dot">★</span> <span id="striker-name">Striker</span></span>
-              <span class="player-runs"><strong id="striker-runs">0</strong><span class="balls-bracket">(<span id="striker-balls">0</span>)</span></span>
-              <span id="striker-fours" class="stat-num">0</span>
-              <span id="striker-sixes" class="stat-num">0</span>
-              <span id="striker-sr" class="stat-num">0.0</span>
+            <div id="batter-striker-row" class="player-row batter-stats-grid active-striker">
+              <span class="player-name"><span class="striker-dot" aria-label="On strike"></span> <span id="striker-name">Striker</span></span>
+              <span class="player-runs num-col"><strong id="striker-runs">0</strong><span class="balls-bracket">(<span id="striker-balls">0</span>)</span></span>
+              <span id="striker-fours" class="stat-num num-col">0</span>
+              <span id="striker-sixes" class="stat-num num-col">0</span>
+              <span id="striker-sr" class="stat-num num-col">0.0</span>
             </div>
-            <div id="batter-nonstriker-row" class="player-row">
-              <span class="player-name"><span class="striker-dot"></span> <span id="nonstriker-name">Non-Striker</span></span>
-              <span class="player-runs"><strong id="nonstriker-runs">0</strong><span class="balls-bracket">(<span id="nonstriker-balls">0</span>)</span></span>
-              <span id="nonstriker-fours" class="stat-num">0</span>
-              <span id="nonstriker-sixes" class="stat-num">0</span>
-              <span id="nonstriker-sr" class="stat-num">0.0</span>
+            <div id="batter-nonstriker-row" class="player-row batter-stats-grid">
+              <span class="player-name"><span class="striker-dot-spacer" aria-hidden="true"></span> <span id="nonstriker-name">Non-Striker</span></span>
+              <span class="player-runs num-col"><strong id="nonstriker-runs">0</strong><span class="balls-bracket">(<span id="nonstriker-balls">0</span>)</span></span>
+              <span id="nonstriker-fours" class="stat-num num-col">0</span>
+              <span id="nonstriker-sixes" class="stat-num num-col">0</span>
+              <span id="nonstriker-sr" class="stat-num num-col">0.0</span>
             </div>
           </div>
 
           <!-- Bowler Card -->
           <div class="card-stats glass">
-            <div class="card-stats-header">
+            <div class="card-stats-header bowler-stats-grid">
               <span>Bowler</span>
-              <span>O</span>
-              <span>M</span>
-              <span>R</span>
-              <span>W</span>
-              <span>Econ</span>
+              <span class="num-col">O</span>
+              <span class="num-col">M</span>
+              <span class="num-col">R</span>
+              <span class="num-col">W</span>
+              <span class="num-col">Econ</span>
             </div>
-            <div id="bowler-active-row" class="player-row active-bowler">
+            <div id="bowler-active-row" class="player-row bowler-stats-grid active-bowler">
               <span id="bowler-name" class="player-name">Bowler</span>
-              <span id="bowler-overs" class="stat-num">0.0</span>
-              <span id="bowler-maidens" class="stat-num">0</span>
-              <span id="bowler-runs" class="stat-num">0</span>
-              <span id="bowler-wickets" class="stat-num">0</span>
-              <span id="bowler-econ" class="stat-num">0.0</span>
+              <span id="bowler-overs" class="stat-num num-col">0.0</span>
+              <span id="bowler-maidens" class="stat-num num-col">0</span>
+              <span id="bowler-runs" class="stat-num num-col">0</span>
+              <span id="bowler-wickets" class="stat-num num-col">0</span>
+              <span id="bowler-econ" class="stat-num num-col">0.0</span>
             </div>
             <div class="over-balls-container">
-              <span class="over-balls-label">This Over:</span>
-              <div id="over-balls-list" class="over-balls-list">
-                <!-- e.g. <span class="ball-badge">1</span> -->
-              </div>
+              <span class="over-balls-label">This Over</span>
+              <div id="over-balls-list" class="over-balls-list"></div>
             </div>
           </div>
         </div>
 
         <!-- Current Over Timeline Row (Quick Mode Only) -->
         <div class="quick-timeline-row glass quick-mode-only hidden">
-          <span class="timeline-label">This Over:</span>
-          <div id="quick-over-balls-list" class="over-balls-list">
-            <!-- Injected via JavaScript -->
-          </div>
+          <span class="timeline-label">This Over</span>
+          <div id="quick-over-balls-list" class="over-balls-list"></div>
         </div>
 
         <!-- Partnership & Extras Info -->
         <div class="extra-partnership-bar glass">
-          <div class="standard-mode-only">Partnership: <strong id="live-partnership">0</strong> runs off <strong id="live-partnership-balls">0</strong> balls</div>
-          <div class="quick-mode-only hidden">Over timeline:</div>
-          <div>Extras: <strong id="live-extras-total">0</strong> (Wd: <span id="live-extras-wide">0</span>, Nb: <span id="live-extras-nb">0</span>, By: <span id="live-extras-by">0</span>, Lb: <span id="live-extras-lb">0</span>)</div>
+          <div class="standard-mode-only meta-line">
+            <span class="meta-label">Partnership</span>
+            <strong><span id="live-partnership">0</span> <span class="meta-muted">(<span id="live-partnership-balls">0</span>)</span></strong>
+          </div>
+          <div class="quick-mode-only hidden meta-line">
+            <span class="meta-label">Extras</span>
+          </div>
+          <div class="extras-breakdown">
+            <span class="standard-mode-only meta-label">Extras</span>
+            <strong><span id="live-extras-total">0</span></strong>
+            <span class="extras-chips">Wd <span id="live-extras-wide">0</span> · Nb <span id="live-extras-nb">0</span> · B <span id="live-extras-by">0</span> · Lb <span id="live-extras-lb">0</span></span>
+          </div>
         </div>
 
         <!-- Middle Section: Over Summaries (Quick Mode Only) -->
         <div class="quick-over-summary-section quick-mode-only hidden">
           <div class="card-over-summary glass">
-            <h3>Completed Overs Log</h3>
+            <h3>Completed Overs</h3>
             <div id="quick-overs-list-container" class="quick-overs-list-container">
-              <p class="empty-state-overs">No overs completed yet.</p>
+              <p class="empty-state-overs">Completed overs will appear here.</p>
             </div>
           </div>
         </div>
 
         <!-- Match Options -->
         <div class="scoring-footer">
-          <button id="btn-end-match-early" class="btn-danger" type="button">End Match / Forfeit</button>
+          <button id="btn-end-match-early" class="btn-danger-ghost" type="button">End Match</button>
         </div>
       </div>
     </section>
@@ -479,9 +575,9 @@
     <!-- Screen 5: Match Summary / Completion Screen -->
     <section id="screen-match-summary" class="screen" aria-labelledby="summary-screen-title">
       <div class="container-medium">
-        <h2 id="summary-screen-title" class="screen-title text-center">Match Completed</h2>
-        <div id="match-victory-banner" class="victory-banner">
-          Team Alpha won by 4 Wickets!
+        <div class="screen-heading text-center">
+          <h2 id="summary-screen-title" class="screen-title">Match Complete</h2>
+          <div id="match-victory-banner" class="victory-banner">Team Alpha won by 4 Wickets</div>
         </div>
 
         <!-- Summary Scorecards Details -->
@@ -491,7 +587,7 @@
               <h3 id="summary-team-a-name">Batting Team</h3>
               <div id="summary-team-a-score" class="summary-score-text">0/0 (0 Ovs)</div>
             </div>
-            <div class="vs-divider">VS</div>
+            <div class="vs-divider" aria-hidden="true">vs</div>
             <div class="summary-score-box">
               <h3 id="summary-team-b-name">Bowling Team</h3>
               <div id="summary-team-b-score" class="summary-score-text">0/0 (0 Ovs)</div>
@@ -500,12 +596,23 @@
 
           <!-- Share card preview container -->
           <section class="share-card-container">
-            <h3>Shareable Card Preview</h3>
+            <h3 class="share-card-heading">Scorecard Preview</h3>
             <div id="shareable-visual-card" class="visual-card-preview">
-              <div class="card-logo">🏏 Turf Cricket</div>
+              <div class="card-top-row">
+                <div class="card-logo">
+                  <svg viewBox="0 0 28 28" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="14" cy="14" r="10.5"/>
+                    <path d="M9.6 5.2c2.2 3.1 2.2 14.5 0 17.6" stroke-dasharray="2.4 2.4"/>
+                    <path d="M18.4 5.2c-2.2 3.1-2.2 14.5 0 17.6" stroke-dasharray="2.4 2.4"/>
+                  </svg>
+                  <span>Turf Cricket</span>
+                </div>
+                <span class="card-season">2026</span>
+              </div>
+
               <div id="card-match-title" class="card-match-title">Team Alpha vs Team Bravo</div>
               <div id="card-victory-msg" class="card-victory-msg">Team Alpha won by 10 runs</div>
-              
+
               <div class="card-scores-row">
                 <div class="card-team-score">
                   <span id="card-team1-name">ALPHA</span>
@@ -513,7 +620,7 @@
                   <span id="card-team1-overs">6.0 Ovs</span>
                 </div>
                 <div class="card-score-vs">vs</div>
-                <div class="card-team-score">
+                <div class="card-team-score card-team-score-right">
                   <span id="card-team2-name">BRAVO</span>
                   <strong id="card-team2-runs">62/6</strong>
                   <span id="card-team2-overs">6.0 Ovs</span>
@@ -521,43 +628,49 @@
               </div>
 
               <div class="card-performers">
-                <div class="card-section-title">TOP PERFORMERS</div>
+                <div class="card-section-title">Top Performers</div>
                 <div class="performers-flex">
-                  <div>
-                    <span class="label">Batting:</span>
-                    <span id="card-best-bat">-</span>
+                  <div class="performer-line">
+                    <span class="label">Batting</span>
+                    <span id="card-best-bat">—</span>
                   </div>
-                  <div>
-                    <span class="label">Bowling:</span>
-                    <span id="card-best-bowl">-</span>
+                  <div class="performer-line">
+                    <span class="label">Bowling</span>
+                    <span id="card-best-bowl">—</span>
                   </div>
                 </div>
               </div>
-              
-              <div class="card-footer">Scored on Turf Cricket App</div>
+
+              <div class="card-footer">Scored on Turf Cricket Scorer</div>
             </div>
           </section>
 
           <!-- Sharing actions -->
           <div class="sharing-actions-grid">
-            <button id="btn-share-whatsapp" class="btn-primary">
-              💬 Share on WhatsApp
+            <button id="btn-share-whatsapp" class="btn-primary" type="button">
+              <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 9.6a7 7 0 0 1-10.3 6.2L3 17l1.2-3.5A7 7 0 1 1 17 9.6z"/></svg>
+              <span>Share on WhatsApp</span>
             </button>
-            <button id="btn-copy-text" class="btn-secondary">
-              📋 Copy Text Scorecard
+            <button id="btn-copy-text" class="btn-secondary" type="button">
+              <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M13 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/></svg>
+              <span>Copy Text</span>
             </button>
-            <button id="btn-download-image" class="btn-secondary">
-              🖼️ Download Scorecard Image
+            <button id="btn-download-image" class="btn-secondary" type="button">
+              <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v10M6.5 9.5L10 13l3.5-3.5"/><path d="M4 16h12"/></svg>
+              <span>Save Image</span>
             </button>
           </div>
         </div>
 
         <div class="text-center mt-6">
-          <button id="btn-back-dashboard" class="btn-primary" type="button">Back to Dashboard</button>
+          <button id="btn-back-dashboard" class="btn-secondary btn-lg" type="button">Back to Dashboard</button>
         </div>
       </div>
     </section>
   </main>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
 
   <!-- Accessibility Announcer for Live Regions -->
   <div id="a11y-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
@@ -565,24 +678,24 @@
   <!-- DIALOG 1: Select batters opener (Standard Mode Only) -->
   <dialog id="dialog-select-batters" class="glass-dialog">
     <form method="dialog" class="dialog-form">
-      <h3>Select Openers</h3>
-      <p class="dialog-hint">Enter the names of the opening batters for the innings.</p>
-      
+      <h3>Opening Lineup</h3>
+      <p class="dialog-hint">Enter the opening batters and bowler to start this innings.</p>
+
       <div class="form-group">
-        <label for="input-opener-striker">Striker Name</label>
-        <input type="text" id="input-opener-striker" required placeholder="Striker" autocomplete="off">
+        <label for="input-opener-striker">Striker</label>
+        <input type="text" id="input-opener-striker" required placeholder="Striker name" autocomplete="off">
       </div>
       <div class="form-group">
-        <label for="input-opener-nonstriker">Non-Striker Name</label>
-        <input type="text" id="input-opener-nonstriker" required placeholder="Non-Striker" autocomplete="off">
+        <label for="input-opener-nonstriker">Non-Striker</label>
+        <input type="text" id="input-opener-nonstriker" required placeholder="Non-striker name" autocomplete="off">
       </div>
       <div class="form-group">
-        <label for="input-opener-bowler">Opening Bowler Name</label>
-        <input type="text" id="input-opener-bowler" required placeholder="Bowler" autocomplete="off">
+        <label for="input-opener-bowler">Opening Bowler</label>
+        <input type="text" id="input-opener-bowler" required placeholder="Bowler name" autocomplete="off">
       </div>
 
       <div class="dialog-actions">
-        <button type="submit" class="btn-primary">Start Innings</button>
+        <button type="submit" class="btn-primary btn-block">Start Innings</button>
       </div>
     </form>
   </dialog>
@@ -590,16 +703,16 @@
   <!-- DIALOG 2: Bowler Selection (Standard Mode Only) -->
   <dialog id="dialog-select-bowler" class="glass-dialog">
     <form method="dialog" class="dialog-form">
-      <h3>Select New Bowler</h3>
-      <p class="dialog-hint">Over completed! Enter the name of the next bowler.</p>
-      
+      <h3>Next Bowler</h3>
+      <p class="dialog-hint">Over complete. Enter the bowler for the upcoming over.</p>
+
       <div class="form-group">
         <label for="input-next-bowler">Bowler Name</label>
         <input type="text" id="input-next-bowler" required placeholder="e.g. Rahul" autocomplete="off">
       </div>
 
       <div class="dialog-actions">
-        <button type="submit" class="btn-primary">Confirm Bowler</button>
+        <button type="submit" class="btn-primary btn-block">Confirm Bowler</button>
       </div>
     </form>
   </dialog>
@@ -607,42 +720,49 @@
   <!-- DIALOG 3: Wicket Picker Details (Standard Mode Only) -->
   <dialog id="dialog-wicket-picker" class="glass-dialog">
     <form method="dialog" class="dialog-form">
-      <h3>How did the Wicket Fall?</h3>
-      
+      <h3>Record Wicket</h3>
+      <p class="dialog-hint">Select dismissal details and the incoming batter.</p>
+
       <div class="form-group">
-        <label for="wicket-type">Wicket Type</label>
-        <select id="wicket-type">
-          <option value="Bowled">Bowled</option>
-          <option value="Caught">Caught</option>
-          <option value="Run Out">Run Out</option>
-          <option value="LBW">LBW</option>
-          <option value="Stumped">Stumped</option>
-          <option value="Hit Wicket">Hit Wicket</option>
-          <option value="Retired Hurt">Retired Hurt</option>
-        </select>
+        <label for="wicket-type">Dismissal Type</label>
+        <div class="select-wrap">
+          <select id="wicket-type">
+            <option value="Bowled">Bowled</option>
+            <option value="Caught">Caught</option>
+            <option value="Run Out">Run Out</option>
+            <option value="LBW">LBW</option>
+            <option value="Stumped">Stumped</option>
+            <option value="Hit Wicket">Hit Wicket</option>
+            <option value="Retired Hurt">Retired Hurt</option>
+          </select>
+          <svg class="select-chevron" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+        </div>
       </div>
 
       <div class="form-group">
         <label for="wicket-batter-out">Batter Dismissed</label>
-        <select id="wicket-batter-out">
-          <!-- Striker / Non-Striker populated dynamically -->
-        </select>
+        <div class="select-wrap">
+          <select id="wicket-batter-out">
+            <!-- Striker / Non-Striker populated dynamically -->
+          </select>
+          <svg class="select-chevron" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+        </div>
       </div>
 
       <!-- Helper fields for run out -->
       <div class="form-group id-runout-fielder hidden">
-        <label for="input-fielder-name">Fielder Name (Optional)</label>
-        <input type="text" id="input-fielder-name" placeholder="Fielder Name" autocomplete="off">
+        <label for="input-fielder-name">Fielder (Optional)</label>
+        <input type="text" id="input-fielder-name" placeholder="Fielder name" autocomplete="off">
       </div>
 
       <div class="form-group" id="group-next-batter">
-        <label for="input-next-batter">New Batter Name</label>
-        <input type="text" id="input-next-batter" placeholder="New Batter" autocomplete="off">
+        <label for="input-next-batter">New Batter</label>
+        <input type="text" id="input-next-batter" placeholder="Incoming batter name" autocomplete="off">
       </div>
 
       <div class="dialog-actions">
         <button type="button" id="btn-cancel-wicket" class="btn-secondary">Cancel</button>
-        <button type="submit" class="btn-primary">Record Wicket</button>
+        <button type="submit" class="btn-primary">Confirm Wicket</button>
       </div>
     </form>
   </dialog>
@@ -651,40 +771,43 @@
   <dialog id="dialog-retire-batter" class="glass-dialog">
     <form method="dialog" class="dialog-form">
       <h3>Retire Batter</h3>
-      <p class="dialog-hint">Select which batter will retire and who will replace them.</p>
+      <p class="dialog-hint">Choose the retiring batter and enter their replacement.</p>
 
       <div class="form-group">
         <label for="retire-batter-select">Batter to Retire</label>
-        <select id="retire-batter-select">
-          <!-- Striker / Non-Striker populated dynamically -->
-        </select>
+        <div class="select-wrap">
+          <select id="retire-batter-select">
+            <!-- Striker / Non-Striker populated dynamically -->
+          </select>
+          <svg class="select-chevron" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+        </div>
       </div>
 
       <div class="form-group">
-        <label for="input-retire-next-batter">New Batter Name</label>
-        <input type="text" id="input-retire-next-batter" required placeholder="New Batter" autocomplete="off">
+        <label for="input-retire-next-batter">Replacement Batter</label>
+        <input type="text" id="input-retire-next-batter" required placeholder="Incoming batter name" autocomplete="off">
       </div>
 
       <div class="dialog-actions">
         <button type="button" id="btn-cancel-retire" class="btn-secondary">Cancel</button>
-        <button type="submit" class="btn-primary">Confirm Retirement</button>
+        <button type="submit" class="btn-primary">Confirm</button>
       </div>
     </form>
   </dialog>
 
-  <!-- DIALOG 5: Custom Confirm Dialog (To replace browser confirm popup) -->
+  <!-- DIALOG 5: Custom Confirm Dialog -->
   <dialog id="dialog-custom-confirm" class="glass-dialog">
     <form method="dialog" class="dialog-form">
       <h3 id="custom-confirm-title">Confirm Action</h3>
       <p id="custom-confirm-message" class="dialog-hint">Are you sure you want to proceed?</p>
       <div class="dialog-actions">
         <button type="button" id="btn-custom-confirm-cancel" class="btn-secondary">Cancel</button>
-        <button type="button" id="btn-custom-confirm-ok" class="btn-primary">OK</button>
+        <button type="button" id="btn-custom-confirm-ok" class="btn-primary">Confirm</button>
       </div>
     </form>
   </dialog>
 
-  <!-- DIALOG 6: Custom Prompt Dialog (To replace browser prompt popup) -->
+  <!-- DIALOG 6: Custom Prompt Dialog -->
   <dialog id="dialog-custom-prompt" class="glass-dialog">
     <form id="form-custom-prompt" class="dialog-form">
       <h3 id="custom-prompt-title">Input Value</h3>
@@ -701,7 +824,7 @@
 
   <footer class="app-footer">
     <div class="footer-container">
-      <p>&copy; 2026 Turf Cricket Scorer. Highly Accessible & Modern scoring app.</p>
+      <p>Turf Cricket Scorer · Offline-ready matchday ledger</p>
     </div>
   </footer>
 

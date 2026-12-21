@@ -62,12 +62,12 @@ function showScreen(screenId) {
   window.scrollTo(0, 0);
   
   // Disable mode selector during a live match to avoid accidental scoring data loss
-  if (screenId === 'scoring') {
-    modeSelector.disabled = true;
-    modeSelector.style.opacity = '0.5';
-  } else {
-    modeSelector.disabled = false;
-    modeSelector.style.opacity = '1';
+  modeSelector.disabled = (screenId === 'scoring');
+  
+  // Update summary back button copy based on current mode
+  const backBtn = document.getElementById('btn-back-dashboard');
+  if (backBtn) {
+    backBtn.textContent = appMode === 'quick' ? 'New Quick Match' : 'Back to Dashboard';
   }
   
   // Manage visibility of Standard vs Quick Mode sections globally
@@ -87,6 +87,53 @@ function announce(message) {
   setTimeout(() => {
     a11yAnnouncer.textContent = '';
   }, 2000);
+}
+
+// Non-blocking Toast Notification
+function showToast(message, type = 'success') {
+  const container = document.getElementById('toast-container');
+  if (!container) return;
+  const toast = document.createElement('div');
+  toast.className = `toast toast-${type}`;
+  toast.textContent = message;
+  container.appendChild(toast);
+  setTimeout(() => {
+    toast.classList.add('toast-out');
+    setTimeout(() => toast.remove(), 240);
+  }, 2400);
+}
+
+// Subtle pop feedback when score numerals change
+let lastDisplayedRuns = null;
+let lastDisplayedWickets = null;
+
+function pulseScoreElement(el) {
+  if (!el) return;
+  el.classList.remove('score-pop');
+  void el.offsetWidth; // trigger reflow for replay
+  el.classList.add('score-pop');
+}
+
+// Render 6-ball legal delivery progress dots on scoreboard
+function updateOverDots(timeline) {
+  const dotsWrap = document.getElementById('live-over-dots');
+  if (!dotsWrap) return;
+  const dots = dotsWrap.querySelectorAll('span');
+  const isWideRebowl = appMode === 'quick' ? (quickMatch && quickMatch.wideRebowl) : tournament.wideRebowl;
+  const isNoballRebowl = appMode === 'quick' ? (quickMatch && quickMatch.noballRebowl) : tournament.noballRebowl;
+  
+  const legalEvents = (timeline || []).filter(ball => {
+    if (ball.includes('Wd') && isWideRebowl) return false;
+    if (ball.includes('Nb') && isNoballRebowl) return false;
+    return true;
+  });
+  
+  dots.forEach((dot, idx) => {
+    dot.className = '';
+    if (idx < legalEvents.length) {
+      dot.classList.add(legalEvents[idx] === 'W' ? 'filled-wicket' : 'filled');
+    }
+  });
 }
 
 // Count number of legal balls in an over's timeline
@@ -174,18 +221,24 @@ function customPrompt(title, message, defaultValue = "") {
 }
 
 // Theme management
+function updateThemeColorMeta(isLight) {
+  const meta = document.getElementById('meta-theme-color');
+  if (meta) {
+    meta.setAttribute('content', isLight ? '#f4f5f1' : '#09100e');
+  }
+}
+
 function initTheme() {
   const savedTheme = localStorage.getItem('theme') || 'dark';
-  if (savedTheme === 'light') {
-    document.body.classList.add('light-mode');
-  } else {
-    document.body.classList.remove('light-mode');
-  }
+  const isLight = savedTheme === 'light';
+  document.body.classList.toggle('light-mode', isLight);
+  updateThemeColorMeta(isLight);
 }
 
 themeToggle.addEventListener('click', () => {
   const isLight = document.body.classList.toggle('light-mode');
   localStorage.setItem('theme', isLight ? 'light' : 'dark');
+  updateThemeColorMeta(isLight);
   announce(`Switched to ${isLight ? 'light' : 'dark'} mode`);
 });
 
@@ -353,9 +406,23 @@ formQuickSetup.addEventListener('submit', (e) => {
 });
 
 // --- Dashboard Screen Events ---
+function syncTossWinnerLabels() {
+  const teamA = (document.getElementById('match-team-a').value || '').trim() || 'Team A';
+  const teamB = (document.getElementById('match-team-b').value || '').trim() || 'Team B';
+  const tossSelect = document.getElementById('toss-winner');
+  if (tossSelect && tossSelect.options.length >= 2) {
+    tossSelect.options[0].textContent = teamA;
+    tossSelect.options[1].textContent = teamB;
+  }
+}
+
+document.getElementById('match-team-a').addEventListener('input', syncTossWinnerLabels);
+document.getElementById('match-team-b').addEventListener('input', syncTossWinnerLabels);
+
 document.getElementById('btn-start-match').addEventListener('click', () => {
   document.getElementById('match-team-a').value = tournament.defaultTeamA;
   document.getElementById('match-team-b').value = tournament.defaultTeamB;
+  syncTossWinnerLabels();
   showScreen('match-setup');
 });
 
@@ -1091,6 +1158,12 @@ function showQuickSummaryScreen(match) {
     performersBlock.style.display = 'none';
   }
   
+  const summaryHeader = document.querySelector('.summary-score-header');
+  const cardScoresRow = document.querySelector('.card-scores-row');
+  const isSingleInnings = match.inningsType !== 2;
+  if (summaryHeader) summaryHeader.classList.toggle('single-innings', isSingleInnings);
+  if (cardScoresRow) cardScoresRow.classList.toggle('single-innings', isSingleInnings);
+  
   if (match.inningsType === 2) {
     document.getElementById('summary-team-a-name').textContent = "1st Innings";
     document.getElementById('summary-team-a-score').textContent = `${match.target - 1} Runs`;
@@ -1099,7 +1172,7 @@ function showQuickSummaryScreen(match) {
     document.getElementById('summary-team-b-score').textContent = `${match.runs}/${match.wickets} (${ballsToOvers(match.balls)} Ovs)`;
     
     // Preview card updates
-    document.getElementById('card-match-title').textContent = "QUICK MATCH SCORECARD";
+    document.getElementById('card-match-title').textContent = "Quick Match Scorecard";
     document.getElementById('card-victory-msg').textContent = match.victoryMessage;
     
     document.getElementById('card-team1-name').textContent = "1ST INNINGS";
@@ -1110,22 +1183,22 @@ function showQuickSummaryScreen(match) {
     document.getElementById('card-team2-runs').textContent = `${match.runs}/${match.wickets}`;
     document.getElementById('card-team2-overs').textContent = `${ballsToOvers(match.balls)} Ovs`;
   } else {
-    document.getElementById('summary-team-a-name').textContent = "Batting Team";
+    document.getElementById('summary-team-a-name').textContent = "Innings Total";
     document.getElementById('summary-team-a-score').textContent = `${match.runs}/${match.wickets} (${ballsToOvers(match.balls)} Ovs)`;
     
-    document.getElementById('summary-team-b-name').textContent = "-";
+    document.getElementById('summary-team-b-name').textContent = "";
     document.getElementById('summary-team-b-score').textContent = "";
     
     // Preview card updates
-    document.getElementById('card-match-title').textContent = "QUICK MATCH SCORECARD";
-    document.getElementById('card-victory-msg').textContent = match.victoryMessage;
+    document.getElementById('card-match-title').textContent = "Quick Match Scorecard";
+    document.getElementById('card-victory-msg').textContent = `Completed after ${ballsToOvers(match.balls)} overs`;
     
-    document.getElementById('card-team1-name').textContent = "BATTING TEAM";
+    document.getElementById('card-team1-name').textContent = "FINAL SCORE";
     document.getElementById('card-team1-runs').textContent = `${match.runs}/${match.wickets}`;
     document.getElementById('card-team1-overs').textContent = `${ballsToOvers(match.balls)} Ovs`;
     
-    document.getElementById('card-team2-name').textContent = "-";
-    document.getElementById('card-team2-runs').textContent = "-";
+    document.getElementById('card-team2-name').textContent = "";
+    document.getElementById('card-team2-runs').textContent = "";
     document.getElementById('card-team2-overs').textContent = "";
   }
 }
@@ -1327,8 +1400,15 @@ function updateScoringUI() {
     // Scores
     document.getElementById('live-batting-team').textContent = quickMatch.inningsType === 1 ? "Batting First" : "Chasing Target";
     document.getElementById('live-innings-num').textContent = quickMatch.inningsType;
-    document.getElementById('live-runs').textContent = quickMatch.runs;
-    document.getElementById('live-wickets').textContent = quickMatch.wickets;
+    
+    const runsEl = document.getElementById('live-runs');
+    const wicketsEl = document.getElementById('live-wickets');
+    runsEl.textContent = quickMatch.runs;
+    wicketsEl.textContent = quickMatch.wickets;
+    if (lastDisplayedRuns !== null && lastDisplayedRuns !== quickMatch.runs) pulseScoreElement(runsEl);
+    if (lastDisplayedWickets !== null && lastDisplayedWickets !== quickMatch.wickets) pulseScoreElement(wicketsEl);
+    lastDisplayedRuns = quickMatch.runs;
+    lastDisplayedWickets = quickMatch.wickets;
     
     const oversText = ballsToOvers(quickMatch.balls);
     document.getElementById('live-overs').textContent = oversText;
@@ -1353,11 +1433,14 @@ function updateScoringUI() {
       const rrr = remainingBalls > 0 ? ((runsNeeded / remainingBalls) * 6).toFixed(2) : '0.00';
       document.getElementById('live-rrr').textContent = rrr;
       
-      equationText.textContent = `Needs ${runsNeeded} run${runsNeeded !== 1 ? 's' : ''} off ${remainingBalls} ball${remainingBalls !== 1 ? 's' : ''} (RRR: ${rrr})`;
+      equationText.textContent = `Needs ${runsNeeded} off ${remainingBalls} ball${remainingBalls !== 1 ? 's' : ''}`;
     } else {
       targetContainer.classList.add('hidden');
-      equationText.textContent = `1st Innings Batting. Overs setup: ${quickMatch.overs} ovs.`;
+      equationText.textContent = `${quickMatch.overs}-over innings`;
     }
+    
+    // 6-ball over progress indicator
+    updateOverDots(quickMatch.overTimeline);
     
     // Current over timeline rendering (Quick Mode Specific)
     const timelineList = document.getElementById('quick-over-balls-list');
@@ -1379,7 +1462,7 @@ function updateScoringUI() {
     const oversContainer = document.getElementById('quick-overs-list-container');
     oversContainer.innerHTML = '';
     if (quickMatch.oversList.length === 0) {
-      oversContainer.innerHTML = `<p class="empty-state-overs">No overs completed yet.</p>`;
+      oversContainer.innerHTML = `<p class="empty-state-overs">Completed overs will appear here.</p>`;
     } else {
       [...quickMatch.oversList].reverse().forEach(o => {
         const row = document.createElement('div');
@@ -1398,7 +1481,7 @@ function updateScoringUI() {
         
         row.innerHTML = `
           <span class="quick-over-num">Over ${o.overNum}</span>
-          <span class="quick-over-runs">${o.runs} runs</span>
+          <span class="quick-over-runs">${o.runs} run${o.runs !== 1 ? 's' : ''}</span>
           <div class="over-balls-list">${badgesHtml}</div>
         `;
         oversContainer.appendChild(row);
@@ -1415,7 +1498,8 @@ function updateScoringUI() {
     // Disable undo button if no history exists
     const undoBtn = document.getElementById('btn-undo-trigger');
     undoBtn.disabled = quickMatch.history.length === 0;
-    undoBtn.style.opacity = quickMatch.history.length === 0 ? '0.5' : '1';
+    document.getElementById('btn-by').disabled = !quickMatch.byesAllowed;
+    document.getElementById('btn-lb').disabled = !quickMatch.byesAllowed;
     return;
   }
 
@@ -1427,8 +1511,15 @@ function updateScoringUI() {
   // Scores
   document.getElementById('live-batting-team').textContent = innings.battingTeam;
   document.getElementById('live-innings-num').textContent = currentInn;
-  document.getElementById('live-runs').textContent = innings.runs;
-  document.getElementById('live-wickets').textContent = innings.wickets;
+  
+  const runsEl = document.getElementById('live-runs');
+  const wicketsEl = document.getElementById('live-wickets');
+  runsEl.textContent = innings.runs;
+  wicketsEl.textContent = innings.wickets;
+  if (lastDisplayedRuns !== null && lastDisplayedRuns !== innings.runs) pulseScoreElement(runsEl);
+  if (lastDisplayedWickets !== null && lastDisplayedWickets !== innings.wickets) pulseScoreElement(wicketsEl);
+  lastDisplayedRuns = innings.runs;
+  lastDisplayedWickets = innings.wickets;
   
   const oversText = ballsToOvers(innings.balls);
   document.getElementById('live-overs').textContent = oversText;
@@ -1456,11 +1547,14 @@ function updateScoringUI() {
     const rrr = remainingBalls > 0 ? ((runsNeeded / remainingBalls) * 6).toFixed(2) : '0.00';
     document.getElementById('live-rrr').textContent = rrr;
     
-    equationText.textContent = `${innings.battingTeam} needs ${runsNeeded} run${runsNeeded !== 1 ? 's' : ''} in ${remainingBalls} ball${remainingBalls !== 1 ? 's' : ''} to win.`;
+    equationText.textContent = `Needs ${runsNeeded} off ${remainingBalls} ball${remainingBalls !== 1 ? 's' : ''}`;
   } else {
     targetContainer.classList.add('hidden');
-    equationText.textContent = `Batting First. Overs setup: ${tournament.oversPerMatch} ovs.`;
+    equationText.textContent = `${tournament.oversPerMatch}-over innings`;
   }
+  
+  // 6-ball over progress indicator
+  updateOverDots(innings.overTimeline);
   
   // Batter Striker
   const strikerRow = document.getElementById('batter-striker-row');
@@ -1560,7 +1654,8 @@ function updateScoringUI() {
   // Disable undo button if no history exists
   const undoBtn = document.getElementById('btn-undo-trigger');
   undoBtn.disabled = activeMatch.history.length === 0;
-  undoBtn.style.opacity = activeMatch.history.length === 0 ? '0.5' : '1';
+  document.getElementById('btn-by').disabled = !tournament.byesAllowed;
+  document.getElementById('btn-lb').disabled = !tournament.byesAllowed;
 }
 
 // Update Dashboard screen
@@ -1608,7 +1703,7 @@ function updateDashboardUI() {
       topTeam = team;
     }
   });
-  document.getElementById('stat-top-team').textContent = topTeam === '-' ? '-' : `${topTeam} (${maxWins} Wins)`;
+  document.getElementById('stat-top-team').textContent = topTeam === '-' ? '—' : `${topTeam} (${maxWins} W)`;
   
   // Render Standings Table
   const tbody = document.getElementById('standings-table-body');
@@ -1626,17 +1721,17 @@ function updateDashboardUI() {
     const row = document.createElement('tr');
     row.innerHTML = `
       <td><strong>${team}</strong></td>
-      <td>${played}</td>
-      <td>${won}</td>
-      <td>${lost}</td>
-      <td>${pct}</td>
+      <td class="num-col">${played}</td>
+      <td class="num-col">${won}</td>
+      <td class="num-col">${lost}</td>
+      <td class="num-col">${pct}</td>
     `;
     tbody.appendChild(row);
   });
   
   if (allTeams.length === 0) {
     const row = document.createElement('tr');
-    row.innerHTML = `<td colspan="5" class="text-center" style="color: var(--text-muted)">No team statistics available yet.</td>`;
+    row.innerHTML = `<td colspan="5" class="text-center" style="color: var(--text-muted); padding: 1.25rem;">No team statistics available yet.</td>`;
     tbody.appendChild(row);
   }
   
@@ -1645,7 +1740,7 @@ function updateDashboardUI() {
   listContainer.innerHTML = '';
   
   if (tournament.matches.length === 0) {
-    listContainer.innerHTML = `<p class="empty-state">No matches played yet. Click "New Match" to start!</p>`;
+    listContainer.innerHTML = `<p class="empty-state">No matches played yet. Start a new match to begin the ledger.</p>`;
   } else {
     // Show match list in reverse order (newest first)
     [...tournament.matches].reverse().forEach((match, idx) => {
@@ -1660,8 +1755,8 @@ function updateDashboardUI() {
           <div class="match-item-result">${match.victoryMessage}</div>
         </div>
         <div class="match-item-scores">
-          <div class="match-score-runs">${inn1.runs}/${inn1.wickets} <span style="font-size: 0.8rem; font-weight:400; color:var(--text-secondary)">vs</span> ${inn2.runs}/${inn2.wickets}</div>
-          <div class="match-score-overs">${ballsToOvers(inn1.balls)} ovs & ${ballsToOvers(inn2.balls)} ovs</div>
+          <div class="match-score-runs">${inn1.runs}/${inn1.wickets} <span style="font-size: 0.78rem; font-weight:500; color:var(--text-muted)">vs</span> ${inn2.runs}/${inn2.wickets}</div>
+          <div class="match-score-overs">${ballsToOvers(inn1.balls)} &amp; ${ballsToOvers(inn2.balls)} ovs</div>
         </div>
       `;
       // Click to open completion details
@@ -1684,6 +1779,10 @@ function showSummaryScreen(match) {
   if (performersBlock) {
     performersBlock.style.display = 'block';
   }
+  const summaryHeader = document.querySelector('.summary-score-header');
+  const cardScoresRow = document.querySelector('.card-scores-row');
+  if (summaryHeader) summaryHeader.classList.remove('single-innings');
+  if (cardScoresRow) cardScoresRow.classList.remove('single-innings');
   
   document.getElementById('match-victory-banner').textContent = match.victoryMessage;
   
@@ -1768,7 +1867,7 @@ document.getElementById('btn-copy-text').addEventListener('click', () => {
   const txt = generateMatchTextSummary(viewingMatch);
   navigator.clipboard.writeText(txt).then(() => {
     announce("Text scorecard copied to clipboard!");
-    alert("Scorecard copied!");
+    showToast("Scorecard copied to clipboard");
   });
 });
 
@@ -1838,6 +1937,7 @@ function generateMatchTextSummary(match) {
 document.getElementById('btn-share-day').addEventListener('click', () => {
   if (tournament.matches.length === 0) {
     announce("No matches played yet today.");
+    showToast("Play at least one match to share", "default");
     return;
   }
   
@@ -1889,7 +1989,7 @@ document.getElementById('btn-share-day').addEventListener('click', () => {
     // Copy fallback
     navigator.clipboard.writeText(txt).then(() => {
       announce("Day tournament summary copied to clipboard!");
-      alert("Session summary copied!");
+      showToast("Session summary copied");
     });
   }
 });
@@ -1901,235 +2001,221 @@ document.getElementById('btn-download-image').addEventListener('click', () => {
 });
 
 function downloadCardImage(match) {
-  // Set up canvas sizing
+  const scale = 2;
+  const W = 600;
+  const H = 600;
   const canvas = document.createElement('canvas');
-  canvas.width = 600;
-  canvas.height = 600;
+  canvas.width = W * scale;
+  canvas.height = H * scale;
   const ctx = canvas.getContext('2d');
-  
-  // 1. Draw background gradient
-  const grad = ctx.createLinearGradient(0, 0, 600, 600);
-  grad.addColorStop(0, '#0f172a'); // slate-900
-  grad.addColorStop(0.5, '#064e3b'); // emerald-900
-  grad.addColorStop(1, '#022c22'); // dark green
+  ctx.scale(scale, scale);
+
+  // Rounded rect helper
+  const roundRect = (x, y, w, h, r) => {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  };
+
+  // 1. Deep Floodlight Night Pitch Background
+  const grad = ctx.createLinearGradient(0, 0, W, H);
+  grad.addColorStop(0, '#101f1a');
+  grad.addColorStop(0.55, '#0b1512');
+  grad.addColorStop(1, '#070e0c');
   ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 600, 600);
-  
-  // Draw subtle boundary borders
-  ctx.strokeStyle = 'rgba(16, 185, 129, 0.4)';
-  ctx.lineWidth = 4;
-  ctx.strokeRect(10, 10, 580, 580);
-  
-  // 2. Draw Logo/Header
-  ctx.fillStyle = '#10b981'; // emerald-500
-  ctx.font = 'bold 16px Outfit, sans-serif';
-  if (!match.innings) {
-    ctx.fillText('🏏 QUICK SCRICKET SCORECARD', 40, 50);
-  } else {
-    ctx.fillText('🏏 TURF CRICKET SCORECARD', 40, 50);
-  }
-  
-  // Session details
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
-  ctx.font = '14px Outfit, sans-serif';
-  ctx.fillText(tournament.dayName || 'Turf Session', 40, 75);
-  
-  // 3. Draw Match Title
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle top-right ambient radial light
+  const glow = ctx.createRadialGradient(W - 60, 40, 20, W - 60, 40, 340);
+  glow.addColorStop(0, 'rgba(52, 211, 153, 0.20)');
+  glow.addColorStop(1, 'rgba(52, 211, 153, 0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, W, H);
+
+  // Outer hairline frame
+  ctx.strokeStyle = 'rgba(228, 240, 234, 0.14)';
+  ctx.lineWidth = 1.5;
+  roundRect(16, 16, W - 32, H - 32, 24);
+  ctx.stroke();
+
+  // 2. Minimal Brand Eyebrow + Season
+  ctx.fillStyle = '#4be3a8';
+  ctx.font = '700 13px "Outfit", sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText(
+    !match.innings ? 'QUICK MATCH SCORECARD' : 'TURF CRICKET SCORECARD',
+    44,
+    60
+  );
+
+  ctx.fillStyle = 'rgba(228, 240, 234, 0.45)';
+  ctx.font = '600 12px "Plus Jakarta Sans", sans-serif';
+  ctx.textAlign = 'right';
+  ctx.fillText('2026', W - 44, 60);
+
+  // Session name
+  ctx.textAlign = 'left';
+  ctx.fillStyle = 'rgba(228, 240, 234, 0.55)';
+  ctx.font = '500 13px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText(tournament.dayName || 'Turf Session', 44, 84);
+
+  // 3. Match Title
   ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 32px Outfit, sans-serif';
-  if (!match.innings) {
-    ctx.fillText("QUICK MATCH COMPLETED", 40, 120);
-  } else {
-    ctx.fillText(`${match.teamA.toUpperCase()} vs ${match.teamB.toUpperCase()}`, 40, 120);
-  }
-  
-  // 4. Draw Victory/Result Banner
-  ctx.fillStyle = 'rgba(16, 185, 129, 0.15)';
-  ctx.fillRect(40, 145, 520, 50);
-  ctx.strokeStyle = '#10b981';
+  ctx.font = '700 30px "Outfit", sans-serif';
+  const titleText = !match.innings
+    ? 'Match Result'
+    : `${match.teamA} vs ${match.teamB}`;
+  ctx.fillText(titleText, 44, 132, W - 88);
+
+  // 4. Result Banner Pill
+  ctx.fillStyle = 'rgba(52, 211, 153, 0.12)';
+  roundRect(44, 154, W - 88, 46, 12);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(52, 211, 153, 0.30)';
   ctx.lineWidth = 1;
-  ctx.strokeRect(40, 145, 520, 50);
-  
-  ctx.fillStyle = '#34d399'; // light green
-  ctx.font = 'bold 18px Outfit, sans-serif';
+  ctx.stroke();
+
+  ctx.fillStyle = '#6ee7b7';
+  ctx.font = '600 16px "Outfit", sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText(match.victoryMessage, 300, 176);
-  ctx.textAlign = 'left'; // reset
-  
-  // 5. Draw Scores Box
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
-  ctx.fillRect(40, 220, 520, 160);
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
-  ctx.strokeRect(40, 220, 520, 160);
-  
+  ctx.fillText(match.victoryMessage, W / 2, 182, W - 116);
+  ctx.textAlign = 'left';
+
+  // 5. Scores Card
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
+  roundRect(44, 224, W - 88, 160, 16);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(228, 240, 234, 0.09)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  const drawScoreCol = (x, label, score, meta, align = 'left') => {
+    ctx.textAlign = align;
+    ctx.fillStyle = 'rgba(228, 240, 234, 0.56)';
+    ctx.font = '700 12px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText(label.toUpperCase(), x, 266);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 42px "Outfit", sans-serif';
+    ctx.fillText(score, x, 318);
+
+    ctx.fillStyle = 'rgba(228, 240, 234, 0.55)';
+    ctx.font = '500 13px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText(meta, x, 348);
+  };
+
   if (!match.innings) {
-    // Quick Mode Drawing
     if (match.inningsType === 2) {
-      // 1st Innings
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
-      ctx.font = 'bold 13px Outfit, sans-serif';
-      ctx.fillText("1ST INNINGS", 70, 260);
-      
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'extrabold 36px Outfit, sans-serif';
-      ctx.fillText(`${match.target - 1}`, 70, 310);
-      
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
-      ctx.font = '14px Outfit, sans-serif';
-      ctx.fillText(`Target: ${match.target}`, 70, 345);
-      
-      // VS
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
-      ctx.font = 'bold 20px Outfit, sans-serif';
-      ctx.fillText('VS', 285, 300);
-      
-      // 2nd Innings
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
-      ctx.font = 'bold 13px Outfit, sans-serif';
-      ctx.fillText("2ND INNINGS (CHASE)", 370, 260);
-      
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'extrabold 36px Outfit, sans-serif';
-      ctx.fillText(`${match.runs}/${match.wickets}`, 370, 310);
-      
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
-      ctx.font = '14px Outfit, sans-serif';
-      ctx.fillText(`${ballsToOvers(match.balls)} Overs`, 370, 345);
+      drawScoreCol(76, '1st Innings', `${match.target - 1}`, `Target ${match.target}`, 'left');
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(228, 240, 234, 0.28)';
+      ctx.font = '700 13px "Outfit", sans-serif';
+      ctx.fillText('VS', W / 2, 308);
+      drawScoreCol(W - 76, '2nd Innings', `${match.runs}/${match.wickets}`, `${ballsToOvers(match.balls)} Overs`, 'right');
     } else {
-      // 1 Innings Only
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
-      ctx.font = 'bold 13px Outfit, sans-serif';
-      ctx.fillText("BATTING TEAM", 70, 260);
-      
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'extrabold 36px Outfit, sans-serif';
-      ctx.fillText(`${match.runs}/${match.wickets}`, 70, 310);
-      
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
-      ctx.font = '14px Outfit, sans-serif';
-      ctx.fillText(`${ballsToOvers(match.balls)} Overs`, 70, 345);
+      drawScoreCol(W / 2, 'Batting Team', `${match.runs}/${match.wickets}`, `${ballsToOvers(match.balls)} Overs`, 'center');
     }
   } else {
-    // Standard Mode Drawing
     const inn1 = match.innings[0];
     const inn2 = match.innings[1];
-    
-    // Team 1 score column
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
-    ctx.font = 'bold 13px Outfit, sans-serif';
-    ctx.fillText(inn1.battingTeam.toUpperCase(), 70, 255);
-    
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'extrabold 36px Outfit, sans-serif';
-    ctx.fillText(`${inn1.runs}/${inn1.wickets}`, 70, 300);
-    
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
-    ctx.font = '14px Outfit, sans-serif';
-    ctx.fillText(`${ballsToOvers(inn1.balls)} Overs`, 70, 330);
-    
-    // VS
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
-    ctx.font = 'bold 20px Outfit, sans-serif';
-    ctx.fillText('VS', 285, 290);
-    
-    // Team 2 score column
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
-    ctx.font = 'bold 13px Outfit, sans-serif';
-    ctx.fillText(inn2.battingTeam.toUpperCase(), 370, 255);
-    
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'extrabold 36px Outfit, sans-serif';
-    ctx.fillText(`${inn2.runs}/${inn2.wickets}`, 370, 300);
-    
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
-    ctx.font = '14px Outfit, sans-serif';
-    ctx.fillText(`${ballsToOvers(inn2.balls)} Overs`, 370, 330);
+    drawScoreCol(76, inn1.battingTeam.slice(0, 14), `${inn1.runs}/${inn1.wickets}`, `${ballsToOvers(inn1.balls)} Overs`, 'left');
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(228, 240, 234, 0.28)';
+    ctx.font = '700 13px "Outfit", sans-serif';
+    ctx.fillText('VS', W / 2, 308);
+    drawScoreCol(W - 76, inn2.battingTeam.slice(0, 14), `${inn2.runs}/${inn2.wickets}`, `${ballsToOvers(inn2.balls)} Overs`, 'right');
   }
-  
-  // 6. Extras / Top Performers Box
+
+  // 6. Top Performers / Extras Summary
   ctx.fillStyle = 'rgba(255, 255, 255, 0.03)';
-  ctx.fillRect(40, 400, 520, 120);
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
-  ctx.strokeRect(40, 400, 520, 120);
-  
+  roundRect(44, 404, W - 88, 120, 16);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(228, 240, 234, 0.08)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  ctx.textAlign = 'left';
   if (match.innings) {
-    // Standard Mode Top Performers
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
-    ctx.font = 'bold 12px Outfit, sans-serif';
-    ctx.fillText('TOP PERFORMERS TODAY', 60, 425);
-    
-    let bestBatText = '-';
+    ctx.fillStyle = 'rgba(228, 240, 234, 0.44)';
+    ctx.font = '700 11px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('TOP PERFORMERS', 68, 434);
+
+    let bestBatText = '—';
     let bestBatRuns = -1;
-    let bestBowlText = '-';
+    let bestBowlText = '—';
     let bestBowlWickets = -1;
     let bestBowlRuns = 999;
-    
+
     match.innings.forEach(inn => {
       Object.entries(inn.batters).forEach(([name, stats]) => {
         if (stats.runs > bestBatRuns) {
           bestBatRuns = stats.runs;
-          bestBatText = `${name}   ${stats.runs} runs off ${stats.balls} balls`;
+          bestBatText = `${name}  ${stats.runs} (${stats.balls})`;
         }
       });
       Object.entries(inn.bowlers).forEach(([name, stats]) => {
         if (stats.wickets > bestBowlWickets || (stats.wickets === bestBowlWickets && stats.runs < bestBowlRuns)) {
           bestBowlWickets = stats.wickets;
           bestBowlRuns = stats.runs;
-          bestBowlText = `${name}   ${stats.wickets} wickets for ${stats.runs} runs (${ballsToOvers(stats.balls)} ov)`;
+          bestBowlText = `${name}  ${stats.wickets}/${stats.runs} (${ballsToOvers(stats.balls)} ov)`;
         }
       });
     });
-    
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 15px Outfit, sans-serif';
-    ctx.fillText('Batting:', 60, 458);
-    ctx.fillText('Bowling:', 60, 490);
-    
-    ctx.fillStyle = '#34d399';
-    ctx.font = '500 15px Outfit, sans-serif';
-    ctx.fillText(bestBatText, 140, 458);
-    ctx.fillText(bestBowlText, 140, 490);
+
+    ctx.fillStyle = 'rgba(228, 240, 234, 0.56)';
+    ctx.font = '600 14px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('Batting', 68, 468);
+    ctx.fillText('Bowling', 68, 498);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#f4f8f6';
+    ctx.font = '600 14px "Outfit", sans-serif';
+    ctx.fillText(bestBatText, W - 68, 468);
+    ctx.fillText(bestBowlText, W - 68, 498);
   } else {
-    // Quick Mode Extras Summary
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
-    ctx.font = 'bold 12px Outfit, sans-serif';
-    ctx.fillText('EXTRAS CONCEDED SUMMARY', 60, 425);
-    
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 15px Outfit, sans-serif';
-    ctx.fillText('Wides:', 60, 458);
-    ctx.fillText('No Balls:', 60, 490);
-    
-    ctx.fillStyle = '#34d399';
-    ctx.font = '500 15px Outfit, sans-serif';
-    ctx.fillText(`${match.extras.wide} runs`, 140, 458);
-    ctx.fillText(`${match.extras.noball} runs`, 140, 490);
-    
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 15px Outfit, sans-serif';
-    ctx.fillText('Byes:', 320, 458);
-    ctx.fillText('Leg Byes:', 320, 490);
-    
-    ctx.fillStyle = '#34d399';
-    ctx.font = '500 15px Outfit, sans-serif';
-    ctx.fillText(`${match.extras.bye} runs`, 410, 458);
-    ctx.fillText(`${match.extras.legbye} runs`, 410, 490);
+    ctx.fillStyle = 'rgba(228, 240, 234, 0.44)';
+    ctx.font = '700 11px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('EXTRAS BREAKDOWN', 68, 434);
+
+    ctx.fillStyle = 'rgba(228, 240, 234, 0.56)';
+    ctx.font = '600 14px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('Wides', 68, 468);
+    ctx.fillText('No Balls', 68, 498);
+
+    ctx.fillStyle = '#6ee7b7';
+    ctx.font = '600 14px "Outfit", sans-serif';
+    ctx.fillText(`${match.extras.wide} runs`, 156, 468);
+    ctx.fillText(`${match.extras.noball} runs`, 156, 498);
+
+    ctx.fillStyle = 'rgba(228, 240, 234, 0.56)';
+    ctx.font = '600 14px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('Byes', 324, 468);
+    ctx.fillText('Leg Byes', 324, 498);
+
+    ctx.fillStyle = '#6ee7b7';
+    ctx.font = '600 14px "Outfit", sans-serif';
+    ctx.fillText(`${match.extras.bye} runs`, 418, 468);
+    ctx.fillText(`${match.extras.legbye} runs`, 418, 498);
   }
-  
-  // Footer credit text
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
-  ctx.font = '12px Outfit, sans-serif';
-  ctx.fillText('Generated via Turf Cricket App', 40, 560);
-  ctx.textAlign = 'right';
-  ctx.fillText('2026 Season', 560, 560);
-  
-  // Trigger download of the canvas as image
+
+  // Footer credit
+  ctx.textAlign = 'left';
+  ctx.fillStyle = 'rgba(228, 240, 234, 0.36)';
+  ctx.font = '500 12px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('Scored on Turf Cricket Scorer', 44, 560);
+
+  // Trigger download
   const dataUrl = canvas.toDataURL('image/png');
   const a = document.createElement('a');
   a.href = dataUrl;
   const matchName = match.innings ? `${match.teamA}_vs_${match.teamB}` : 'quick_match';
   a.download = `scorecard_${matchName}.png`;
   a.click();
+  showToast('Scorecard image saved');
 }
 
 // --- App Initialization ---

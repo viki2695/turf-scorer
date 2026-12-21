@@ -4,8 +4,8 @@
   "description": "Scoring matches on local cricket turfs easily, offline and customisable.",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#0b0f19",
-  "theme_color": "#10b981",
+  "background_color": "#09100e",
+  "theme_color": "#09100e",
   "orientation": "any",
   "icons": [
     {
